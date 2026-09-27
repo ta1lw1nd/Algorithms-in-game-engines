@@ -21,6 +21,12 @@ FetchContent_MakeAvailable(raylib)
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/input.cpp
+    src/enemy.cpp
+    src/game_camera.cpp
+    src/game_object.cpp
+    src/log_manager.cpp
+    src/profiler.cpp
+    src/utils.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)

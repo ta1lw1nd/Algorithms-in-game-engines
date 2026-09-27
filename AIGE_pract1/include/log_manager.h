@@ -10,7 +10,6 @@ namespace Engine {
         float timeRemaining;
     };
 
-    // On-screen fading log used for gameplay/debug event messages.
     class LogManager {
         private:
             std::vector<LogElement> log;

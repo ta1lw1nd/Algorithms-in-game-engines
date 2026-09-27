@@ -1,4 +1,5 @@
 #include "enemy.h"
+#include <cstddef>
 #include <raymath.h>
 #include "utils.h"
 
@@ -78,12 +79,12 @@ namespace Engine {
     void EnemyManager::Update(float deltaTime, LogManager& eventLog) {
         spawnTimer += deltaTime;
         SpawnEnemy(eventLog);
-        for (size_t i = 0; i < activeEnemies; i++) {
+        for (int i = 0; i < activeEnemies; i++) {
             pool[i].SetTargetPosition(targetPosition);
             pool[i].Update(deltaTime);
 
             if (pool[i].HasReachedTarget()) {
-                eventLog.AddLog("Enemy reached target");
+                eventLog.AddLog("Enemy reached target "+ std::to_string(i));
                 std::swap(pool[i], pool[activeEnemies - 1]);
                 activeEnemies--;
                 i--;

@@ -28,7 +28,6 @@ namespace Engine {
             static void Draw(float endX, float startY, const std::string& title = "PROFILER");
     };
 
-    // RAII helper that times its own scope and records it with the Profiler.
     class ScopeMarker {
         private:
             std::chrono::high_resolution_clock::time_point startTime;

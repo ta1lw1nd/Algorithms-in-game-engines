@@ -1,6 +1,5 @@
 #include <raylib.h>
 #include <input.h>
-
 #include "utils.h"
 #include "profiler.h"
 #include "log_manager.h"
@@ -23,12 +22,12 @@ int main() {
 
     eventLog.AddLog("Game window initialized successfully");
 
-    GameCamera camera({ 0.0f, 10.0f, 15.0f }, 100.0f);
+    GameCamera camera({ 0.0f, 50.0f, 100.0f }, 100.0f);
 
     Platform platform(100, 100, 1.0f, {150, 150, 150, 255}, {175, 175, 175, 255});
     Target target({ 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f }, { 1.0f, 2.0f, 1.0f });
 
-    EnemyManager enemyManager({ 0.0f, 0.0f, 0.0f }, target.GetPosition(), 0.1f, 100, 20.0f, 1.0f, 5.0f);
+    EnemyManager enemyManager({ 0.0f, 0.0f, 0.0f }, target.GetPosition(), 0.1f, 100, 50.0f, 1.0f, 5.0f);
 
     while (!WindowShouldClose()) {
         Profiler::BeginFrame();
