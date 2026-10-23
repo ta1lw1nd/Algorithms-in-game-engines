@@ -1,13 +1,10 @@
-#include <stdio.h>
+#include <algorithm>
 #include "game_world.h"
 #include "log_manager.h"
 #include "raylib.h"
-#include <input.h>
 
 namespace Engine {
-    GameWorld::GameWorld(LogManager& eventLog) : eventLog(eventLog) {
-        isEditorMode = false;
-    };
+    GameWorld::GameWorld(LogManager& eventLog) : eventLog(eventLog) {}
 
     void GameWorld::Update(float deltaTime) {
         for (GameObject* object : updatables) {
@@ -15,14 +12,12 @@ namespace Engine {
                 object->Update(deltaTime);
             }
         }
-        if(IsKeyPressed(keyMap.editorModeToggle)) {
-            ToggleEditorMode();
-        }
     }
 
-    void GameWorld::ToggleEditorMode() {
-        isEditorMode = !isEditorMode;
-        eventLog.AddLog("Editor mode: " + std::to_string(isEditorMode));
+    void GameWorld::Remove(GameObject* object) {
+        updatables.erase(std::remove(updatables.begin(), updatables.end(), object), updatables.end());
+        objects.erase(std::remove_if(objects.begin(), objects.end(),
+            [object](const std::unique_ptr<GameObject>& p) { return p.get() == object; }), objects.end());
     }
 
     void GameWorld::Draw() {

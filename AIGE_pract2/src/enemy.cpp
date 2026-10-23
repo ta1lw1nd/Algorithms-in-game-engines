@@ -118,7 +118,7 @@ namespace Engine {
     void EnemyManager::SpawnEnemy() {
         for (Enemy* enemy : pool) {
             if (!enemy->IsActive()) {
-                enemy->Spawn(calculateSpawnPosition(), targetPosition, { 0.0f, 0.0f, 0.0f, 1.0f }, { 15.0f, 15.0f, 15.0f }, calculateSpeed(), WHITE);
+                enemy->Spawn(calculateSpawnPosition(), targetPosition, { 0.0f, 0.0f, 0.0f, 1.0f }, { 1.0f, 1.0f, 1.0f }, calculateSpeed(), WHITE);
                 spawnTimer = 0.0f;
                 return;
             }

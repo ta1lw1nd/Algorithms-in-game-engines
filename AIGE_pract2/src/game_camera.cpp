@@ -3,9 +3,10 @@
 
 namespace Engine {
 
-    GameCamera::GameCamera(Vector3 initialPosition, float speed, LogManager& eventLog) : eventLog(eventLog), speed(speed), initialPosition(initialPosition) {
-        camera.position = initialPosition;
+    GameCamera::GameCamera(Vector3 initialPosition, float speed, LogManager& eventLog) : eventLog(eventLog), speed(speed), initialPosition(initialPosition), resetPosition(initialPosition), lookTarget({ 0.0f, 0.0f, 0.0f }), hasLookTarget(false) {
+        camera.position = resetPosition;
         camera.target = { 0.0f, 0.0f, 0.0f };
+        UpdateTarget();
         camera.up = { 0.0f, 1.0f, 0.0f };
         camera.fovy = 60.0f;
         camera.projection = CAMERA_PERSPECTIVE;
@@ -22,8 +23,33 @@ namespace Engine {
         camera.position.x += moveInput.x * speed * deltaTime;
         camera.position.z += moveInput.y * speed * deltaTime;
 
-        camera.target.x = camera.position.x - initialPosition.x;
-        camera.target.z = camera.position.z - initialPosition.z;
+        UpdateTarget();
+    }
+
+    void GameCamera::UpdateTarget() {
+        if (hasLookTarget) {
+            camera.target = lookTarget;
+        } else {
+            camera.target.x = camera.position.x - initialPosition.x;
+            camera.target.z = camera.position.z - initialPosition.z;
+        }
+    }
+
+    void GameCamera::SetPosition(Vector3 position) {
+        camera.position = position;
+        resetPosition = position;
+        UpdateTarget();
+    }
+
+    void GameCamera::SetLookTarget(Vector3 target) {
+        lookTarget = target;
+        hasLookTarget = true;
+        UpdateTarget();
+    }
+
+    void GameCamera::ClearLookTarget() {
+        hasLookTarget = false;
+        UpdateTarget();
     }
 
     void GameCamera::Reset() {

@@ -33,6 +33,16 @@ namespace Engine {
         }
     }
 
+    SpawnMarker::SpawnMarker(Vector3 position, Vector3 scale, Color color) : color(color) {
+        transform.position = position;
+        transform.scale = scale;
+    }
+
+    void SpawnMarker::Draw() {
+        DrawCube(transform.position, transform.scale.x, transform.scale.y, transform.scale.z, Fade(color, 0.6f));
+        DrawCubeWires(transform.position, transform.scale.x, transform.scale.y, transform.scale.z, color);
+    }
+
     Target::Target(Vector3 position, Quaternion rotation, Vector3 scale) {
         transform.position = position;
         transform.rotation = rotation;

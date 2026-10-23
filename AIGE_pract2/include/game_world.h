@@ -12,7 +12,6 @@ namespace Engine {
             LogManager& eventLog;
             std::vector<std::unique_ptr<GameObject>> objects;
             std::vector<GameObject*> updatables;
-            bool isEditorMode;
         public:
             GameWorld(LogManager& eventLog);
 
@@ -29,7 +28,7 @@ namespace Engine {
 
             void Update(float deltaTime);
             void Draw();
-            void ToggleEditorMode();
+            void Remove(GameObject* object);
     };
 
 }

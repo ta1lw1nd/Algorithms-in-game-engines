@@ -14,6 +14,10 @@ struct KeyBindings{
     KeyboardKey moveUp;
     KeyboardKey moveDown;
     KeyboardKey jump;
+    KeyboardKey placeCube1;
+    KeyboardKey placeCube10;
+    KeyboardKey placePlayerSpawn;
+    KeyboardKey placeCameraSpawn;
 };
 
 extern KeyBindings keyMap;

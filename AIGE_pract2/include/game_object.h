@@ -4,6 +4,8 @@
 
 namespace Engine {
 
+    enum class EditorObjectType { None, Cube1, Cube10, PlayerSpawn, CameraSpawn };
+
     struct Transform {
         Vector3 position = { 0.0f, 0.0f, 0.0f };
         Quaternion rotation = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -15,11 +17,15 @@ namespace Engine {
             Transform transform;
             BoundingBox bounds{};
             bool active = true;
+            EditorObjectType editorType = EditorObjectType::None;
         public:
             virtual void Draw() {}
             virtual void Update(float deltaTime) {}
             virtual bool IsDynamic() const { return false; }
             virtual ~GameObject() = default;
+
+            EditorObjectType GetEditorType() const { return editorType; }
+            void SetEditorType(EditorObjectType type) { editorType = type; }
 
             bool IsActive() const { return active; }
             void SetActive(bool value) { active = value; }
@@ -54,6 +60,15 @@ namespace Engine {
             Color color2;
         public:
             Platform(int gridX, int gridZ, float cubeSize, Color color1, Color color2);
+
+            void Draw() override;
+    };
+
+    class SpawnMarker : public GameObject {
+        private:
+            Color color;
+        public:
+            SpawnMarker(Vector3 position, Vector3 scale, Color color);
 
             void Draw() override;
     };

@@ -1,8 +1,8 @@
 #include "input.h"
 
 KeyBindings keyMap = {
-    .debugLogToggle = KEY_F4,
-    .debugScopeMarkerToggle = KEY_F5,
+    .debugLogToggle = KEY_F5,
+    .debugScopeMarkerToggle = KEY_F4,
     .editorModeToggle = KEY_F1,
     .saveMap = KEY_F2,
     .loadMap = KEY_F3,
@@ -12,5 +12,9 @@ KeyBindings keyMap = {
     .moveRight = KEY_D,
     .moveUp = KEY_W,
     .moveDown = KEY_S,
-    .jump = KEY_SPACE
+    .jump = KEY_SPACE,
+    .placeCube1 = KEY_ONE,
+    .placeCube10 = KEY_TWO,
+    .placePlayerSpawn = KEY_THREE,
+    .placeCameraSpawn = KEY_FOUR
 };

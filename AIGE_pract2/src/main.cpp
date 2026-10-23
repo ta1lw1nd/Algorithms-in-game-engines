@@ -7,6 +7,7 @@
 #include "game_world.h"
 #include "game_camera.h"
 #include "enemy.h"
+#include "editor.h"
 
 using namespace Engine;
 
@@ -23,12 +24,15 @@ int main() {
     eventLog.AddLog("Game window initialized successfully");
 
     {
-        GameCamera camera({ 0.0f, 50.0f, 100.0f }, 100.0f, eventLog);
+        GameCamera camera({ 0.0f, 20.0f, 50.0f }, 100.0f, eventLog);
         GameWorld world(eventLog);
 
         world.Add<Platform>(100, 100, 1.0f, Color{ 150, 150, 150, 255 }, Color{ 175, 175, 175, 255 });
         Target& target = world.Add<Target>(Vector3{ 0.0f, 1.0f, 0.0f }, Quaternion{ 0.0f, 0.0f, 0.0f, 1.0f }, Vector3{ 1.0f, 2.0f, 1.0f });
-        world.Add<EnemyManager>(world, eventLog, "resources/enemy.obj", "resources/enemy_albedo.png", Vector3{ 0.0f, 0.0f, 0.0f }, target.GetPosition(), 0.1f, 100, 50.0f, 1.0f, 5.0f);
+        world.Add<EnemyManager>(world, eventLog, "resources/enemy.obj", "resources/enemy_albedo.png", Vector3{ 0.0f, 0.0f, 0.0f }, target.GetPosition(), 0.1f, 10, 50.0f, 1.0f, 5.0f);
+
+        LevelEditor editor(world, camera, eventLog, "level.map");
+        if (FileExists("level.map")) editor.Load();
 
         while (!WindowShouldClose()) {
             Profiler::BeginFrame();
@@ -40,6 +44,11 @@ int main() {
             }
             if (IsKeyPressed(keyMap.debugScopeMarkerToggle)) {
                 toDrawScopeMarkers = !toDrawScopeMarkers;
+            }
+
+            {
+                ScopeMarker marker("Editor", "Update");
+                editor.Update();
             }
 
             {
@@ -62,7 +71,9 @@ int main() {
                 world.Draw();
             }
 
+            editor.Draw3D();
             camera.End3D();
+            editor.DrawUI();
             if (toDrawLog) eventLog.Draw(15.0f, 15.0f, "SYSTEM LOG");
             if (toDrawScopeMarkers) Profiler::Draw(screenWidth - 15.0f, 15.0f, "PROFILER");
 
