@@ -4,6 +4,9 @@
 struct KeyBindings{
     KeyboardKey debugLogToggle;
     KeyboardKey debugScopeMarkerToggle;
+    KeyboardKey editorModeToggle;
+    KeyboardKey saveMap;
+    KeyboardKey loadMap;
     KeyboardKey fullscreenToggle;
     KeyboardKey cameraResetPosition;
     KeyboardKey moveLeft;

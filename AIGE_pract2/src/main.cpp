@@ -24,7 +24,7 @@ int main() {
 
     {
         GameCamera camera({ 0.0f, 50.0f, 100.0f }, 100.0f, eventLog);
-        GameWorld world;
+        GameWorld world(eventLog);
 
         world.Add<Platform>(100, 100, 1.0f, Color{ 150, 150, 150, 255 }, Color{ 175, 175, 175, 255 });
         Target& target = world.Add<Target>(Vector3{ 0.0f, 1.0f, 0.0f }, Quaternion{ 0.0f, 0.0f, 0.0f, 1.0f }, Vector3{ 1.0f, 2.0f, 1.0f });
