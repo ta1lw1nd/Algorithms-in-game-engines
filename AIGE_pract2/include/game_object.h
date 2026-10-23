@@ -4,6 +4,8 @@
 
 namespace Engine {
 
+    class Renderer;
+
     enum class EditorObjectType { None, Cube1, Cube10, PlayerSpawn, CameraSpawn };
 
     struct Transform {
@@ -22,6 +24,11 @@ namespace Engine {
             virtual void Draw() {}
             virtual void Update(float deltaTime) {}
             virtual bool IsDynamic() const { return false; }
+
+            // AABB у світових координатах (для відсікання за пірамідою видимості)
+            virtual BoundingBox GetBounds() const;
+            // Подати об'єкт на рендер: Draw() викликається лише якщо об'єкт видимий
+            virtual void Render(Renderer& renderer);
             virtual ~GameObject() = default;
 
             EditorObjectType GetEditorType() const { return editorType; }
@@ -62,6 +69,7 @@ namespace Engine {
             Platform(int gridX, int gridZ, float cubeSize, Color color1, Color color2);
 
             void Draw() override;
+            void Render(Renderer& renderer) override;   // відсікання кожного куба окремо
     };
 
     class SpawnMarker : public GameObject {

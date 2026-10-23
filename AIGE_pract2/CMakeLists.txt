@@ -29,6 +29,7 @@ add_executable(${PROJECT_NAME}
     src/utils.cpp
     src/game_world.cpp
     src/editor.cpp
+    src/renderer.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)

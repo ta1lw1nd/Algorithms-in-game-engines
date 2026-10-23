@@ -14,6 +14,8 @@ struct KeyBindings{
     KeyboardKey moveUp;
     KeyboardKey moveDown;
     KeyboardKey jump;
+    KeyboardKey cullingToggle;
+    KeyboardKey rendererDebugToggle;
     KeyboardKey placeCube1;
     KeyboardKey placeCube10;
     KeyboardKey placePlayerSpawn;

@@ -31,6 +31,7 @@ namespace Engine {
             void Draw() override;
             void Update(float deltaTime) override;
             bool IsDynamic() const override { return true; }
+            BoundingBox GetBounds() const override;
 
             void MoveTowardsTarget(float deltaTime);
             void FaceTarget();

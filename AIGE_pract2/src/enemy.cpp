@@ -41,6 +41,16 @@ namespace Engine {
         DrawModelEx(assets.model, position, axis, angle * RAD2DEG, drawScale, color);
     }
 
+    // Модель нормалізована (найбільша сторона = 1) і масштабується на scale, центр моделі = position.
+    // Обертання лише навколо Y, тому по XZ беремо радіус із запасом sqrt(2).
+    BoundingBox Enemy::GetBounds() const {
+        float m = fmaxf(transform.scale.x, fmaxf(transform.scale.y, transform.scale.z));
+        float h = m * 0.5f;
+        float r = h * 1.4143f;
+        Vector3 p = transform.position;
+        return { { p.x - r, p.y - h, p.z - r }, { p.x + r, p.y + h, p.z + r } };
+    }
+
     void Enemy::Update(float deltaTime) {
         FaceTarget();
         MoveTowardsTarget(deltaTime);
@@ -118,7 +128,7 @@ namespace Engine {
     void EnemyManager::SpawnEnemy() {
         for (Enemy* enemy : pool) {
             if (!enemy->IsActive()) {
-                enemy->Spawn(calculateSpawnPosition(), targetPosition, { 0.0f, 0.0f, 0.0f, 1.0f }, { 1.0f, 1.0f, 1.0f }, calculateSpeed(), WHITE);
+                enemy->Spawn(calculateSpawnPosition(), targetPosition, { 0.0f, 0.0f, 0.0f, 1.0f }, { 15.0f, 15.0f, 15.0f }, calculateSpeed(), WHITE);
                 spawnTimer = 0.0f;
                 return;
             }

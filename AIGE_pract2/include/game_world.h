@@ -4,6 +4,7 @@
 #include <vector>
 #include "game_object.h"
 #include "log_manager.h"
+#include "renderer.h"
 
 namespace Engine {
 
@@ -27,7 +28,7 @@ namespace Engine {
             }
 
             void Update(float deltaTime);
-            void Draw();
+            void Draw(Renderer& renderer);
             void Remove(GameObject* object);
     };
 

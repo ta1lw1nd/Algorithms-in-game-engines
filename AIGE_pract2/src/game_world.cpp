@@ -20,10 +20,10 @@ namespace Engine {
             [object](const std::unique_ptr<GameObject>& p) { return p.get() == object; }), objects.end());
     }
 
-    void GameWorld::Draw() {
+    void GameWorld::Draw(Renderer& renderer) {
         for (auto& object : objects) {
             if (object->IsActive()) {
-                object->Draw();
+                object->Render(renderer);
             }
         }
     }

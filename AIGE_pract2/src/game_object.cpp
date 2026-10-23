@@ -1,6 +1,18 @@
 #include "game_object.h"
+#include "renderer.h"
 
 namespace Engine {
+
+    BoundingBox GameObject::GetBounds() const {
+        Vector3 p = transform.position, s = transform.scale;
+        return { { p.x - s.x / 2, p.y - s.y / 2, p.z - s.z / 2 }, { p.x + s.x / 2, p.y + s.y / 2, p.z + s.z / 2 } };
+    }
+
+    void GameObject::Render(Renderer& renderer) {
+        if (renderer.IsVisible(GetBounds())) {
+            Draw();
+        }
+    }
 
     StaticCube::StaticCube(Vector3 position, Quaternion rotation, Vector3 scale, Color color) {
         transform.position = position;
@@ -30,6 +42,12 @@ namespace Engine {
     void Platform::Draw() {
         for (auto& cube : cubes) {
             cube.Draw();
+        }
+    }
+
+    void Platform::Render(Renderer& renderer) {
+        for (auto& cube : cubes) {
+            cube.Render(renderer);
         }
     }
 
