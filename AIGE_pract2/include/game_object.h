@@ -25,9 +25,7 @@ namespace Engine {
             virtual void Update(float deltaTime) {}
             virtual bool IsDynamic() const { return false; }
 
-            // AABB у світових координатах (для відсікання за пірамідою видимості)
             virtual BoundingBox GetBounds() const;
-            // Подати об'єкт на рендер: Draw() викликається лише якщо об'єкт видимий
             virtual void Render(Renderer& renderer);
             virtual ~GameObject() = default;
 
@@ -69,7 +67,7 @@ namespace Engine {
             Platform(int gridX, int gridZ, float cubeSize, Color color1, Color color2);
 
             void Draw() override;
-            void Render(Renderer& renderer) override;   // відсікання кожного куба окремо
+            void Render(Renderer& renderer) override;
     };
 
     class SpawnMarker : public GameObject {

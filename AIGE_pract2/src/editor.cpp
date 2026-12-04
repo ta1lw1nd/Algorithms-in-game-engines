@@ -20,10 +20,10 @@ namespace Engine {
         };
 
         const Preset PRESETS[] = {
-            { EditorObjectType::Cube1,       "cube1",  "1 - Cube 1x1x1",       { 1.0f, 1.0f, 1.0f },   ORANGE },
-            { EditorObjectType::Cube10,      "cube10", "2 - Cube 10x10x1",     { 10.0f, 10.0f, 1.0f }, BROWN },
-            { EditorObjectType::PlayerSpawn, "player", "3 - Player spawn",     { 1.0f, 2.0f, 1.0f },   GREEN },
-            { EditorObjectType::CameraSpawn, "camera", "4 - Camera point",     { 1.0f, 1.0f, 1.0f },   SKYBLUE },
+            { EditorObjectType::Cube1, "cube1", "1 - Cube 1x1x1", { 1.0f, 1.0f, 1.0f }, ORANGE },
+            { EditorObjectType::Cube10, "cube10", "2 - Cube 10x10x1", { 10.0f, 10.0f, 1.0f }, BROWN },
+            { EditorObjectType::PlayerSpawn, "player", "3 - Player spawn", { 1.0f, 2.0f, 1.0f }, GREEN },
+            { EditorObjectType::CameraSpawn, "camera", "4 - Camera point", { 1.0f, 1.0f, 1.0f }, SKYBLUE },
         };
 
         const Preset& GetPreset(EditorObjectType type) {
@@ -75,8 +75,8 @@ namespace Engine {
         float s[3] = { size.x, size.y, size.z };
         float out[3];
         for (int a = 0; a < 3; ++a) {
-            if (fabsf(normal[a]) > 0.5f) out[a] = point[a] + normal[a] * s[a] / 2.0f;  // по нормалі - впритул до грані
-            else out[a] = roundf(point[a]);                                            // вздовж грані - сітка 1x1
+            if (fabsf(normal[a]) > 0.5f) out[a] = point[a] + normal[a] * s[a] / 2.0f;
+            else out[a] = roundf(point[a]);
         }
         outPosition = { out[0], out[1], out[2] };
         return true;

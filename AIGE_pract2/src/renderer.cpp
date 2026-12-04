@@ -1,5 +1,4 @@
 #include "renderer.h"
-#include <algorithm>
 #include <cmath>
 #include <raymath.h>
 #include <rlgl.h>

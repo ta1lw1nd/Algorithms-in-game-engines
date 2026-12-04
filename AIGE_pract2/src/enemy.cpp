@@ -41,8 +41,6 @@ namespace Engine {
         DrawModelEx(assets.model, position, axis, angle * RAD2DEG, drawScale, color);
     }
 
-    // Модель нормалізована (найбільша сторона = 1) і масштабується на scale, центр моделі = position.
-    // Обертання лише навколо Y, тому по XZ беремо радіус із запасом sqrt(2).
     BoundingBox Enemy::GetBounds() const {
         float m = fmaxf(transform.scale.x, fmaxf(transform.scale.y, transform.scale.z));
         float h = m * 0.5f;
