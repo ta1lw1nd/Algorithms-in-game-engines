@@ -1,4 +1,3 @@
-
 #include <raylib.h>
 #include <string>
 #include <input.h>
@@ -12,6 +11,7 @@
 #include "editor.h"
 #include "renderer.h"
 #include "platform.h"
+#include "physics_world.h"
 
 using namespace Engine;
 
@@ -30,6 +30,8 @@ int main() {
     {
         GameCamera camera({ 0.0f, 50.0f, 100.0f }, 100.0f, eventLog);
         GameWorld world(eventLog, 16.0f);   // розмір комірки хешованої сітки
+    PhysicsWorld physics;                // фізика працює в основному циклі разом зі світом (GameWorld::Update -> OnUpdate)
+    world.AddListener(&physics);
 
         CreatePlatform(world, 100, 100, 1.0f, Color{ 150, 150, 150, 255 }, Color{ 175, 175, 175, 255 });
         Target& target = world.Add<Target>(Vector3{ 0.0f, 1.0f, 0.0f }, Quaternion{ 0.0f, 0.0f, 0.0f, 1.0f }, Vector3{ 1.0f, 2.0f, 1.0f });

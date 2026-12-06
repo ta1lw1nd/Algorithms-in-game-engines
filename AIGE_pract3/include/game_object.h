@@ -1,11 +1,12 @@
 #pragma once
+#include <optional>
 #include <raylib.h>
+#include "physics_types.h"
 #include "spatial_hash_grid.h"
 
 namespace Engine {
 
     class GameWorld;
-    struct PhysicsBodyDesc;     // буде визначено у фізичній підсистемі (практикум 3, завдання 2)
 
     enum class EditorObjectType { None, Cube1, Cube10, PlayerSpawn, CameraSpawn };
 
@@ -27,6 +28,8 @@ namespace Engine {
             Transform transform;
             bool active = true;
             EditorObjectType editorType = EditorObjectType::None;
+            std::optional<PhysicsBodyDesc> physicsDesc;     // задається в конструкторі похідного класу
+            void SetPhysicsDesc(const PhysicsBodyDesc& desc) { physicsDesc = desc; }
         public:
             virtual void Draw() {}
             virtual void Update(float deltaTime) {}
@@ -35,7 +38,9 @@ namespace Engine {
             // Об'єкти без геометрії (менеджери) не потрапляють у просторову структуру.
             virtual bool IsRenderable() const { return true; }
             // Конфігурація фізичного тіла (форма, матеріал). nullptr - об'єкт не фізичний.
-            virtual const PhysicsBodyDesc* GetPhysicsDesc() const { return nullptr; }
+            virtual const PhysicsBodyDesc* GetPhysicsDesc() const { return physicsDesc ? &*physicsDesc : nullptr; }
+            // Подія зіткнення від фізичної підсистеми (event.a - цей об'єкт).
+            virtual void OnCollision(const CollisionEvent& event) {}
 
             virtual BoundingBox GetBounds() const;
             virtual ~GameObject() = default;

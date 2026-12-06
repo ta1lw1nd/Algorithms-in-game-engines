@@ -32,6 +32,9 @@ add_executable(${PROJECT_NAME}
     src/renderer.cpp
     src/spatial_hash_grid.cpp
     src/platform.cpp
+    src/aabb_bvh.cpp
+    src/physics_collision.cpp
+    src/physics_world.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
