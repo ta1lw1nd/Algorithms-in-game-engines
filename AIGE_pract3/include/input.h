@@ -20,6 +20,10 @@ struct KeyBindings{
     KeyboardKey placeCube10;
     KeyboardKey placePlayerSpawn;
     KeyboardKey placeCameraSpawn;
+    KeyboardKey shootBall;
+    KeyboardKey sceneSmall;
+    KeyboardKey sceneLarge;
+    KeyboardKey sceneReset;
 };
 
 extern KeyBindings keyMap;

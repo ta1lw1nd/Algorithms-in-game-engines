@@ -35,6 +35,8 @@ add_executable(${PROJECT_NAME}
     src/aabb_bvh.cpp
     src/physics_collision.cpp
     src/physics_world.cpp
+    src/physics_prop.cpp
+    src/bowling.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)

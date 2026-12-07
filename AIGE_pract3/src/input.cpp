@@ -18,5 +18,9 @@ KeyBindings keyMap = {
     .placeCube1 = KEY_ONE,
     .placeCube10 = KEY_TWO,
     .placePlayerSpawn = KEY_THREE,
-    .placeCameraSpawn = KEY_FOUR
+    .placeCameraSpawn = KEY_FOUR,
+    .shootBall = KEY_SPACE,
+    .sceneSmall = KEY_F8,
+    .sceneLarge = KEY_F9,
+    .sceneReset = KEY_ENTER
 };

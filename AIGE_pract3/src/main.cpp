@@ -12,6 +12,7 @@
 #include "renderer.h"
 #include "platform.h"
 #include "physics_world.h"
+#include "bowling.h"
 
 using namespace Engine;
 
@@ -22,7 +23,7 @@ int main() {
     const unsigned int screenWidth = 1600;
     const unsigned int screenHeight = 900;
     int targetFPS = 5000;
-    InitWindow(screenWidth, screenHeight, "AIGE_pract2");
+    InitWindow(screenWidth, screenHeight, "AIGE_pract3");
     SetTargetFPS(targetFPS);
 
     eventLog.AddLog("Game window initialized successfully");
@@ -30,16 +31,16 @@ int main() {
     {
         GameCamera camera({ 0.0f, 50.0f, 100.0f }, 100.0f, eventLog);
         GameWorld world(eventLog, 16.0f);   // розмір комірки хешованої сітки
-    PhysicsWorld physics;                // фізика працює в основному циклі разом зі світом (GameWorld::Update -> OnUpdate)
-    world.AddListener(&physics);
+        PhysicsWorld physics;                // фізика працює в основному циклі разом зі світом (GameWorld::Update -> OnUpdate)
+        world.AddListener(&physics);
 
         CreatePlatform(world, 100, 100, 1.0f, Color{ 150, 150, 150, 255 }, Color{ 175, 175, 175, 255 });
-        Target& target = world.Add<Target>(Vector3{ 0.0f, 1.0f, 0.0f }, Quaternion{ 0.0f, 0.0f, 0.0f, 1.0f }, Vector3{ 1.0f, 2.0f, 1.0f });
-        world.Add<EnemyManager>(world, eventLog, "resources/enemy.obj", "resources/enemy_albedo.png", Vector3{ 0.0f, 0.0f, 0.0f }, target.GetPosition(), 0.1f, 100, 50.0f, 1.0f, 5.0f);
-
         Renderer renderer;
         LevelEditor editor(world, camera, eventLog, "level.map");
         if (FileExists("level.map")) editor.Load();
+
+        BowlingScene bowling(world, physics, camera, eventLog);
+        bowling.Build(BowlingVariant::Small);
 
         while (!WindowShouldClose()) {
             Profiler::BeginFrame();
@@ -72,6 +73,11 @@ int main() {
             }
 
             {
+                ScopeMarker marker("Bowling", "Update");
+                bowling.Update(deltaTime);
+            }
+
+            {
                 ScopeMarker marker("World", "Update");
                 world.Update(deltaTime);
             }
@@ -91,9 +97,11 @@ int main() {
                 world.Draw(renderer);
             }
 
+            bowling.Draw3D();
             editor.Draw3D();
             camera.End3D();
             editor.DrawUI();
+            bowling.DrawUI();
             renderer.DrawDebug(screenWidth - 15.0f, screenHeight - 15.0f);
             if (toDrawLog) eventLog.Draw(15.0f, 15.0f, "SYSTEM LOG");
             if (toDrawScopeMarkers) Profiler::Draw(screenWidth - 15.0f, 15.0f, "PROFILER");

@@ -54,8 +54,8 @@ namespace Engine {
 
     void GameCamera::Reset() {
         eventLog.AddLog("Camera reset");
-        camera.position = initialPosition;
-        camera.target = { 0.0f, 0.0f, 0.0f };
+        camera.position = resetPosition;
+        UpdateTarget();
     }
 
     void GameCamera::Begin3D() {

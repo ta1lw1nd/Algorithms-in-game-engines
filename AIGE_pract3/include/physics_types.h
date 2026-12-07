@@ -24,18 +24,18 @@ namespace Engine {
 
         bool IsStatic() const { return material.mass <= 0.0f; }
 
-        static PhysicsBodyDesc Sphere(float radius, float mass, float restitution = 0.3f) {
+        static PhysicsBodyDesc Sphere(float radius, float mass, float restitution = 0.3f, float friction = 0.5f) {
             PhysicsBodyDesc d;
             d.shape = ShapeType::Sphere;
             d.radius = radius;
-            d.material = { mass, restitution };
+            d.material = { mass, restitution, friction };
             return d;
         }
-        static PhysicsBodyDesc Box(Vector3 halfExtents, float mass, float restitution = 0.3f) {
+        static PhysicsBodyDesc Box(Vector3 halfExtents, float mass, float restitution = 0.3f, float friction = 0.5f) {
             PhysicsBodyDesc d;
             d.shape = ShapeType::Box;
             d.halfExtents = halfExtents;
-            d.material = { mass, restitution };
+            d.material = { mass, restitution, friction };
             return d;
         }
     };
