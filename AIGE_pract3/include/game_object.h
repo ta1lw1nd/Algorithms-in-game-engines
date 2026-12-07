@@ -19,27 +19,27 @@ namespace Engine {
     class GameObject {
         private:
             friend class GameWorld;
-            GameWorld* world = nullptr;     // встановлюється GameWorld::Add
-            bool tracked = false;           // зареєстрований у світі як активний (сітка + список оновлення)
-            int dynamicIndex = -1;          // позиція у GameWorld::activeDynamics
+            GameWorld* world = nullptr;
+            bool tracked = false;
+            int dynamicIndex = -1;
             SpatialProxy spatial;
 
         protected:
             Transform transform;
             bool active = true;
             EditorObjectType editorType = EditorObjectType::None;
-            std::optional<PhysicsBodyDesc> physicsDesc;     // задається в конструкторі похідного класу
+            std::optional<PhysicsBodyDesc> physicsDesc;
             void SetPhysicsDesc(const PhysicsBodyDesc& desc) { physicsDesc = desc; }
         public:
             virtual void Draw() {}
             virtual void Update(float deltaTime) {}
-            // Динамічні об'єкти отримують Update() щоразу, поки активні; їхній AABB перераховується у сітці щокадру.
+
             virtual bool IsDynamic() const { return false; }
-            // Об'єкти без геометрії (менеджери) не потрапляють у просторову структуру.
+
             virtual bool IsRenderable() const { return true; }
-            // Конфігурація фізичного тіла (форма, матеріал). nullptr - об'єкт не фізичний.
+
             virtual const PhysicsBodyDesc* GetPhysicsDesc() const { return physicsDesc ? &*physicsDesc : nullptr; }
-            // Подія зіткнення від фізичної підсистеми (event.a - цей об'єкт).
+
             virtual void OnCollision(const CollisionEvent& event) {}
 
             virtual BoundingBox GetBounds() const;
@@ -49,7 +49,7 @@ namespace Engine {
             void SetEditorType(EditorObjectType type) { editorType = type; }
 
             bool IsActive() const { return active; }
-            void SetActive(bool value);     // повідомляє світ: додає/прибирає об'єкт зі списку оновлення і сітки
+            void SetActive(bool value);
 
             Vector3 GetPosition() const { return transform.position; }
             void SetPosition(const Vector3& position) { transform.position = position; }
@@ -60,7 +60,7 @@ namespace Engine {
             Vector3 GetScale() const { return transform.scale; }
             void SetScale(const Vector3& scale) { transform.scale = scale; }
 
-            SpatialProxy& Spatial() { return spatial; }     // для SpatialHashGrid
+            SpatialProxy& Spatial() { return spatial; }
     };
 
     class StaticCube : public GameObject {

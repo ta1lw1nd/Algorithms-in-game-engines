@@ -10,9 +10,7 @@
 
 namespace Engine {
 
-    // Точка розширення для підсистем, що слідкують за станом світу (фізика у завданні 2).
-    // Фізичний світ реалізує цей інтерфейс: додає/видаляє тіла синхронно з ігровими об'єктами
-    // і робить крок симуляції в OnUpdate (після Update об'єктів, до оновлення просторової сітки).
+
     class IWorldListener {
         public:
             virtual ~IWorldListener() = default;
@@ -29,10 +27,10 @@ namespace Engine {
 
             LogManager& eventLog;
             std::vector<std::unique_ptr<GameObject>> objects;
-            std::vector<GameObject*> activeDynamics;        // лише активні динамічні об'єкти
-            std::vector<GameObject*> pendingSync;           // зміни активності під час циклу Update
+            std::vector<GameObject*> activeDynamics;
+            std::vector<GameObject*> pendingSync;
             std::vector<IWorldListener*> listeners;
-            SpatialHashGrid grid;                           // лише активні об'єкти з геометрією
+            SpatialHashGrid grid;
             FrustumQueryResult frustumResult;
             bool updating = false;
 
@@ -60,7 +58,7 @@ namespace Engine {
             void AddListener(IWorldListener* listener) { listeners.push_back(listener); }
             void RemoveListener(IWorldListener* listener) { listeners.erase(std::remove(listeners.begin(), listeners.end(), listener), listeners.end()); }
 
-            // Кандидати для broad phase / запитів: активні об'єкти, AABB яких перетинає box.
+
             void QueryAABB(const BoundingBox& box, std::vector<GameObject*>& out) { grid.QueryAABB(box, out); }
 
             size_t GetActiveDynamicCount() const { return activeDynamics.size(); }

@@ -23,8 +23,8 @@ namespace Engine {
     struct RenderStats {
         int visible = 0;
         int culled = 0;
-        int cells = 0;          // непорожні комірки просторової сітки
-        int culledCells = 0;    // комірки, відкинуті цілком
+        int cells = 0;
+        int culledCells = 0;
         int Total() const { return visible + culled; }
     };
 
@@ -44,7 +44,6 @@ namespace Engine {
         public:
             void BeginFrame(const Camera3D& camera);
             const Frustum& GetFrustum() const { return frustum; }
-            // Статистику і дебаг-елементи заповнює GameWorld::Draw після запиту до просторової сітки.
             void SetStats(int visible, int culled, int cells, int culledCells);
             void AddDebugItem(const BoundingBox& box, bool visible);
 

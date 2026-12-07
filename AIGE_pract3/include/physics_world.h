@@ -9,10 +9,7 @@
 
 namespace Engine {
 
-    // Фізична підсистема. Підключається до ігрового світу як слухач (GameWorld::AddListener):
-    //  - тіла створюються/видаляються/вмикаються синхронно з ігровими об'єктами (GetPhysicsDesc);
-    //  - крок симуляції виконується в OnUpdate, тобто в основному циклі разом зі світом;
-    //  - після кроку трансформації тіл записуються назад в ігрові об'єкти.
+
     class PhysicsWorld : public IWorldListener {
         public:
             struct Settings {
@@ -20,9 +17,9 @@ namespace Engine {
                 float fixedStep = 1.0f / 120.0f;
                 int maxSubSteps = 8;
                 int solverIterations = 12;
-                float baumgarte = 0.2f;             // коефіцієнт корекції проникнення
-                float slop = 0.005f;                // допустиме проникнення
-                float restitutionThreshold = 1.0f;  // нижче цієї швидкості зіткнення непружні
+                float baumgarte = 0.2f;
+                float slop = 0.005f;
+                float restitutionThreshold = 1.0f;
                 float linearDamping = 0.01f;
                 float angularDamping = 0.05f;
             };
