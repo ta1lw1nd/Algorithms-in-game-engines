@@ -115,7 +115,6 @@ namespace Engine {
         };
         long long range = (long long)(mx.x - mn.x + 1) * (mx.y - mn.y + 1) * (mx.z - mn.z + 1);
         if (range > (long long)cells.size()) {
-            // запит більший, ніж кількість непорожніх комірок - дешевше пройтись по всіх
             for (const auto& entry : cells) {
                 const CellCoord& c = entry.second.coord;
                 if (c.x >= mn.x && c.x <= mx.x && c.y >= mn.y && c.y <= mx.y && c.z >= mn.z && c.z <= mx.z) visit(entry.second);

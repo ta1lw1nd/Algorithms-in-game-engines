@@ -13,7 +13,6 @@ namespace Engine {
         enum Phase { PH_FORCES, PH_BVH, PH_BROAD, PH_NARROW, PH_SOLVER, PH_POSITIONS, PH_EVENTS, PH_RAYCAST, PH_COUNT };
         const char* PHASE_NAMES[PH_COUNT] = { "Integrate Forces", "BVH Build", "Broad Phase", "Narrow Phase", "Solver", "Integrate Positions", "Events", "Raycasts" };
 
-        // Додає тривалість області видимості до накопичувача фази (мс).
         class PhaseTimer {
             private:
                 float& target;
@@ -59,7 +58,6 @@ namespace Engine {
         Refresh(b);
     }
 
-    // ---------- синхронізація з ігровим світом ----------
 
     void PhysicsWorld::OnObjectAdded(GameObject& object) {
         const PhysicsBodyDesc* desc = object.GetPhysicsDesc();
@@ -142,7 +140,6 @@ namespace Engine {
         bvhDirty = true;
     }
 
-    // ---------- сили та імпульси ----------
 
     void PhysicsWorld::ApplyForce(GameObject* object, Vector3 force) {
         RigidBody* b = Find(object);
@@ -156,7 +153,6 @@ namespace Engine {
         b->torque = Add(b->torque, Cross(Sub(point, b->position), force));
     }
 
-    // Миттєвий імпульс: Δv = J / m. Застосовується одразу, а не накопичується до кроку.
     void PhysicsWorld::ApplyImpulse(GameObject* object, Vector3 impulse) {
         RigidBody* b = Find(object);
         if (b && !b->IsStatic()) b->linearVelocity = Add(b->linearVelocity, Mul(impulse, b->invMass));
@@ -179,7 +175,6 @@ namespace Engine {
         if (b && !b->IsStatic()) b->linearVelocity = velocity;
     }
 
-    // ---------- основний цикл ----------
 
     void PhysicsWorld::OnUpdate(float deltaTime) {
         ScopeMarker marker("Physics", "Update");
@@ -187,7 +182,6 @@ namespace Engine {
         stats.steps = 0;
 
         {
-            // Сили, прикладені за кадр, діють протягом кадру: Δv = F/m * dt (незалежно від кількості підкроків).
             PhaseTimer t(phaseMs[PH_FORCES]);
             for (RigidBody& b : bodies) {
                 if (!b.enabled || b.IsStatic()) continue;
@@ -200,7 +194,7 @@ namespace Engine {
 
         accumulator += deltaTime;
         float maxAccumulated = settings.fixedStep * settings.maxSubSteps;
-        if (accumulator > maxAccumulated) accumulator = maxAccumulated;      // уникаємо "спіралі смерті"
+        if (accumulator > maxAccumulated) accumulator = maxAccumulated;
         while (accumulator >= settings.fixedStep) {
             Step(settings.fixedStep);
             accumulator -= settings.fixedStep;
@@ -260,8 +254,6 @@ namespace Engine {
         bvhDirty = false;
     }
 
-    // Широка фаза: BVH будується заново з AABB усіх активних тіл, потім для кожного
-    // динамічного тіла шукаються кандидати. Пара (i, j) додається один раз.
     void PhysicsWorld::BroadPhase() {
         RebuildBvh();
         PhaseTimer t(phaseMs[PH_BROAD]);
@@ -272,7 +264,7 @@ namespace Engine {
             bvh.Query(a.aabb, [&](int j) {
                 if ((size_t)j == i) return;
                 const RigidBody& b = bodies[j];
-                if (!b.IsStatic() && (size_t)j < i) return;     // динамічна пара вже додана з боку меншого індексу
+                if (!b.IsStatic() && (size_t)j < i) return;
                 pairs.emplace_back((int)i, j);
             });
         }
@@ -305,8 +297,7 @@ namespace Engine {
         stats.contacts = (int)contacts.size();
     }
 
-    // Послідовні імпульси: для кожного контакту послідовно обчислюється імпульс вздовж нормалі,
-    // який приводить відносну нормальну швидкість до цільової; накопичений імпульс >= 0 (контакт не "тягне").
+
     void PhysicsWorld::Solve(float dt) {
         PhaseTimer t(phaseMs[PH_SOLVER]);
 
@@ -328,7 +319,7 @@ namespace Engine {
             c.targetVelocity = fmaxf(bounce, correction);
             c.impulse = 0.0f;
 
-            // тангенційні напрямки для тертя Кулона
+
             Vector3 n = c.normal;
             Vector3 helper = fabsf(n.x) < 0.57f ? Vector3{ 1, 0, 0 } : Vector3{ 0, 1, 0 };
             c.tangent[0] = Normalize(Cross(n, helper));
@@ -347,7 +338,7 @@ namespace Engine {
                 RigidBody& A = bodies[c.a];
                 RigidBody& B = bodies[c.b];
 
-                // тертя: імпульс вздовж дотичних обмежений конусом Кулона |Jt| <= mu * Jn
+
                 float maxFriction = c.friction * c.impulse;
                 for (int k = 0; k < 2; ++k) {
                     float vt = Dot(Sub(PointVelocity(B, c.rb), PointVelocity(A, c.ra)), c.tangent[k]);
@@ -396,7 +387,7 @@ namespace Engine {
         bvhDirty = true;
     }
 
-    // ---------- події ----------
+
 
     void PhysicsWorld::GenerateEvents() {
         for (const auto& entry : currentPairs) {
@@ -444,7 +435,6 @@ namespace Engine {
         }
     }
 
-    // ---------- запити променем ----------
 
     RaycastHit PhysicsWorld::Raycast(Ray ray, float maxDistance) {
         RaycastHit result;
@@ -481,7 +471,7 @@ namespace Engine {
         }
     }
 
-    // Фази фізики накопичуються за всі підкроки кадру і показуються в профайлері як вкладені маркери.
+
     void PhysicsWorld::ReportPhases() {
         for (int i = 0; i < PH_COUNT; ++i) {
             int marker = Profiler::BeginMarker(PHASE_NAMES[i], "Physics");

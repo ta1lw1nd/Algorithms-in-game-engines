@@ -24,7 +24,6 @@ namespace Engine {
             return true;
         }
 
-        // Нормаль у m спрямована від сфери до коробки.
         bool SphereBox(const RigidBody& s, const RigidBody& b, Manifold& m) {
             const Mat3& R = b.rotationMatrix;
             Vector3 h = b.desc.halfExtents;
@@ -43,7 +42,6 @@ namespace Engine {
                 pLocal = closest;
                 depth = r - dist;
             } else {
-                // центр сфери всередині коробки: виштовхуємо через найближчу грань
                 float gap[3] = { h.x - fabsf(local.x), h.y - fabsf(local.y), h.z - fabsf(local.z) };
                 int k = (gap[0] <= gap[1] && gap[0] <= gap[2]) ? 0 : (gap[1] <= gap[2] ? 1 : 2);
                 float sign = At(local, k) >= 0.0f ? 1.0f : -1.0f;
@@ -61,7 +59,6 @@ namespace Engine {
             return true;
         }
 
-        // Відсікання опуклого полігона (Sutherland-Hodgman) півпростором dot(p - c, n) <= limit.
         int ClipPolygon(const Vector3* in, int n, Vector3 c, Vector3 normal, float limit, Vector3* out) {
             int count = 0;
             for (int i = 0; i < n; ++i) {
@@ -77,14 +74,11 @@ namespace Engine {
             return count;
         }
 
-        // Контактний маніфест грань-грань: інцидентна грань відсікається бічними площинами опорної грані,
-        // залишаються точки під площиною опорної грані. До 4 точок (глибока, найдальша і дві крайні за площею).
         void AddFaceContacts(const RigidBody& ref, int refAxis, Vector3 refNormal, const RigidBody& inc, Manifold& m) {
             Vector3 ru[3] = { Axis(ref.rotationMatrix, 0), Axis(ref.rotationMatrix, 1), Axis(ref.rotationMatrix, 2) };
             Vector3 iu[3] = { Axis(inc.rotationMatrix, 0), Axis(inc.rotationMatrix, 1), Axis(inc.rotationMatrix, 2) };
             Vector3 rh = ref.desc.halfExtents, ih = inc.desc.halfExtents;
 
-            // інцидентна грань - та, нормаль якої найбільше протилежна refNormal
             int ik = 0;
             float bestDot = FLT_MAX, sgn = 1.0f;
             for (int k = 0; k < 3; ++k) {
@@ -111,7 +105,7 @@ namespace Engine {
                 for (int i = 0; i < n; ++i) poly[i] = tmp[i];
             }
 
-            const float margin = 0.01f;     // майже дотичні точки теж дають контакт (стійкість стосу)
+            const float margin = 0.01f;
             Vector3 pts[16];
             float depths[16];
             int cnt = 0;
@@ -169,13 +163,13 @@ namespace Engine {
 
             auto test = [&](Vector3 L, int idx) -> bool {
                 float len = Length(L);
-                if (len < 1e-6f) return true;       // майже паралельні ребра - вісь вироджена
+                if (len < 1e-6f) return true;
                 L = Mul(L, 1.0f / len);
                 float rA = fabsf(Dot(ua[0], L)) * hA.x + fabsf(Dot(ua[1], L)) * hA.y + fabsf(Dot(ua[2], L)) * hA.z;
                 float rB = fabsf(Dot(ub[0], L)) * hB.x + fabsf(Dot(ub[1], L)) * hB.y + fabsf(Dot(ub[2], L)) * hB.z;
                 float overlap = rA + rB - fabsf(Dot(t, L));
                 if (overlap < 0.0f) return false;
-                float score = overlap + (idx >= 6 ? 0.005f : 0.0f);   // грані краще за ребра при близьких значеннях
+                float score = overlap + (idx >= 6 ? 0.005f : 0.0f);
                 if (score < bestScore) { bestScore = score; bestOverlap = overlap; bestAxis = L; bestIdx = idx; }
                 return true;
             };
@@ -203,7 +197,6 @@ namespace Engine {
                     if (k != i) pA = Add(pA, Mul(ua[k], (Dot(ua[k], n) >= 0.0f ? 1.0f : -1.0f) * At(hA, k)));
                     if (k != j) pB = Add(pB, Mul(ub[k], (Dot(ub[k], n) >= 0.0f ? -1.0f : 1.0f) * At(hB, k)));
                 }
-                // найближчі точки між прямими pA + s*ua[i] та pB + u*ub[j]
                 Vector3 d1 = ua[i], d2 = ub[j], r = Sub(pA, pB);
                 float b = Dot(d1, d2), c = Dot(d1, r), f = Dot(d2, r);
                 float denom = 1.0f - b * b;
@@ -215,7 +208,6 @@ namespace Engine {
             }
 
             if (m.count == 0) {
-                // запасний варіант: опорна точка тіла B проти нормалі
                 Vector3 p = B.position;
                 for (int k = 0; k < 3; ++k) p = Add(p, Mul(ub[k], (Dot(ub[k], n) >= 0.0f ? -1.0f : 1.0f) * At(hB, k)));
                 m.points[0] = p;
@@ -276,7 +268,7 @@ namespace Engine {
         if (sa && !sb) return SphereBox(a, b, out);
         if (!sa && sb) {
             if (!SphereBox(b, a, out)) return false;
-            out.normal = Neg(out.normal);       // тепер від a (коробка) до b (сфера)
+            out.normal = Neg(out.normal);
             return true;
         }
         return BoxBox(a, b, out);

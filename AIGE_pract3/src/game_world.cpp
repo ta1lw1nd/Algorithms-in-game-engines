@@ -43,7 +43,6 @@ namespace Engine {
     }
 
     void GameWorld::OnActiveChanged(GameObject* object) {
-        // під час циклу Update не чіпаємо activeDynamics (ітерація триває) - відкладаємо
         if (updating) pendingSync.push_back(object);
         else Sync(*object);
     }

@@ -7,7 +7,7 @@
 namespace Engine {
 
     namespace {
-        constexpr float GROUND_TOP = 0.5f;                              // верх платформи
+        constexpr float GROUND_TOP = 0.5f;
         const Vector3 PIN_HALF = { 0.25f, 0.9f, 0.25f };
         constexpr float PIN_MASS = 1.5f;
         constexpr float BALL_START_Z = 16.0f;
@@ -18,7 +18,7 @@ namespace Engine {
         cubeModel = LoadModelFromMesh(GenMeshCube(1.0f, 1.0f, 1.0f));
         sphereModel = LoadModelFromMesh(GenMeshSphere(0.5f, 24, 24));
 
-        // кулю рахуємо як "кеглеве" зіткнення будь-якого іншого тіла, крім підлоги
+
         physics.AddEventHandler([this](const CollisionEvent& e) {
             if (e.type != CollisionEventType::Begin || !ball) return;
             GameObject* other = e.a == ball ? e.b : (e.b == ball ? e.a : nullptr);
@@ -54,7 +54,7 @@ namespace Engine {
         variant = newVariant;
         bool small = variant == BowlingVariant::Small;
 
-        // фізична підлога (невидима: малюється платформа) і візуальна доріжка
+
         ground = &world.Add<PhysicsProp>(&cubeModel, Vector3{ 0, 0, 0 }, Quaternion{ 0, 0, 0, 1 },
             PhysicsBodyDesc::Box({ 50.0f, 0.5f, 50.0f }, 0.0f, 0.2f, 0.5f), WHITE, false);
         objects.push_back(ground);
@@ -62,7 +62,7 @@ namespace Engine {
         objects.push_back(&world.Add<StaticCube>(Vector3{ 0, GROUND_TOP + 0.005f, 0 }, Quaternion{ 0, 0, 0, 1 },
             Vector3{ laneWidth, 0.01f, 40.0f }, Color{ 196, 154, 108, 255 }));
 
-        // куля
+
         ballRadius = small ? 0.6f : 1.8f;
         ballMass = small ? 6.0f : 60.0f;
         shotSpeed = small ? 16.0f : 14.0f;
@@ -70,7 +70,7 @@ namespace Engine {
             PhysicsBodyDesc::Sphere(ballRadius, ballMass, 0.2f, 0.1f), Color{ 40, 70, 200, 255 });
         objects.push_back(ball);
 
-        // кеглі
+
         float y = GROUND_TOP + PIN_HALF.y + 0.001f;
         if (small) {
             const float spacing = 1.2f;
@@ -97,7 +97,7 @@ namespace Engine {
         else if (IsKeyPressed(keyMap.sceneReset)) Build(variant);
         if (IsKeyPressed(keyMap.shootBall)) Shoot();
 
-        // приціл: запит на перетин з променем від кулі вздовж напрямку пострілу (виконає фізика в наступному оновленні)
+
         if (ball) {
             Vector3 dir = pm::Normalize(pm::Sub(ball->GetPosition(), camera.GetCamera().position));
             Vector3 origin = pm::Add(ball->GetPosition(), pm::Mul(dir, ballRadius + 0.02f));
@@ -121,7 +121,7 @@ namespace Engine {
         int fallen = 0;
         for (const PhysicsProp* pin : pins) {
             Quaternion q = pin->GetRotation();
-            float upY = 1.0f - 2.0f * (q.x * q.x + q.z * q.z);      // y-компонента повернутої осі "вгору"
+            float upY = 1.0f - 2.0f * (q.x * q.x + q.z * q.z);
             if (upY < 0.7f || pin->GetPosition().y < 0.3f) ++fallen;
         }
         return fallen;

@@ -18,7 +18,6 @@ namespace Engine {
 
         float C(const Vector3& v, int axis) { return axis == 0 ? v.x : (axis == 1 ? v.y : v.z); }
 
-        // Slab-тест променя з AABB. Повертає true і відстань входу.
         bool RayBox(const Ray& ray, const BoundingBox& box, float maxDistance, float& tOut) {
             float tmin = 0.0f, tmax = maxDistance;
             for (int a = 0; a < 3; ++a) {

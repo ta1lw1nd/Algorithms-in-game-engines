@@ -8,7 +8,7 @@ namespace Engine {
 
     Enemy::Enemy(LogManager& eventLog, const EnemyModel& assets)
         : eventLog(eventLog), assets(assets), speed(0.0f), color(WHITE), targetPosition({ 0.0f, 0.0f, 0.0f }) {
-        active = false;     // ще не в світі: GameWorld::Add не додасть об'єкт до активних
+        active = false;
     }
 
     void Enemy::Spawn(Vector3 spawnPosition, Vector3 targetPosition, Quaternion rotation, Vector3 scale, float speed, Color color) {

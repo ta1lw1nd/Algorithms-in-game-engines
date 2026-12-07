@@ -30,8 +30,8 @@ int main() {
 
     {
         GameCamera camera({ 0.0f, 50.0f, 100.0f }, 100.0f, eventLog);
-        GameWorld world(eventLog, 16.0f);   // розмір комірки хешованої сітки
-        PhysicsWorld physics;                // фізика працює в основному циклі разом зі світом (GameWorld::Update -> OnUpdate)
+        GameWorld world(eventLog, 16.0f);
+        PhysicsWorld physics;
         world.AddListener(&physics);
 
         CreatePlatform(world, 100, 100, 1.0f, Color{ 150, 150, 150, 255 }, Color{ 175, 175, 175, 255 });
