@@ -14,7 +14,7 @@ namespace Engine {
 
             void Update(float deltaTime) override;
             void Draw() override;
-            void DrawSkeleton();
+            void DrawSkeleton(Color color);
 
             void NextClip();
             void PreviousClip();
@@ -24,14 +24,8 @@ namespace Engine {
             int GetClipCount() const;
             const char* GetClipName() const;
 
-        private:
-            void ApplyPose();
-            void SampleClip();
-            void BuildBoneMatrices();
-            void SkinMeshes();
-
-            Matrix ToMatrix(const ::Transform& bone) const;
-            Vector3 BoneToWorld(int boneIndex) const;
+        protected:
+            virtual void ApplyPose();
 
             Model model;
             ModelAnimation* clips;
@@ -42,5 +36,13 @@ namespace Engine {
             float framesPerSecond;
             bool paused;
             bool loaded;
+
+        private:
+            void SampleClip();
+            void BuildBoneMatrices();
+            void SkinMeshes();
+
+            Matrix ToMatrix(const ::Transform& bone) const;
+            Vector3 BoneToWorld(int boneIndex) const;
     };
 }

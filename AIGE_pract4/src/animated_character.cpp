@@ -133,15 +133,14 @@ namespace Engine {
         DrawModelEx(model, transform.position, axis, angle * RAD2DEG, transform.scale, WHITE);
     }
 
-    void AnimatedCharacter::DrawSkeleton() {
+    void AnimatedCharacter::DrawSkeleton(Color color) {
         if (!loaded) return;
 
         for (int i = 0; i < model.skeleton.boneCount; i++) {
-            Vector3 point = BoneToWorld(i);
-            DrawSphere(point, 0.03f, RED);
-
             int parent = model.skeleton.bones[i].parent;
-            if (parent >= 0) DrawLine3D(BoneToWorld(parent), point, GREEN);
+            if (parent < 0) continue;
+
+            DrawCapsule(BoneToWorld(parent), BoneToWorld(i), 0.02f, 8, 4, color);
         }
     }
 
