@@ -1,5 +1,6 @@
 #include "animated_character.h"
 #include "raymath.h"
+#include <cmath>
 
 namespace Engine {
 
@@ -69,12 +70,20 @@ namespace Engine {
     void AnimatedCharacter::SampleClip() {
         ModelAnimation& clip = clips[clipIndex];
 
-        float frame = time * framesPerSecond;
-        int frameA = (int)frame;
-        int frameB = (frameA + 1) % clip.keyframeCount;
-        float blend = frame - frameA;
+        float duration = clip.keyframeCount / framesPerSecond;
 
         for (int i = 0; i < model.skeleton.boneCount; i++) {
+            float boneTime = time;
+            if (IsDelayed(i)) {
+                boneTime = fmodf(time - delaySeconds, duration);
+                if (boneTime < 0.0f) boneTime += duration;
+            }
+
+            float frame = boneTime * framesPerSecond;
+            int frameA = (int)frame % clip.keyframeCount;
+            int frameB = (frameA + 1) % clip.keyframeCount;
+            float blend = frame - (int)frame;
+
             ::Transform a = clip.keyframePoses[frameA][i];
             ::Transform b = clip.keyframePoses[frameB][i];
 
@@ -140,7 +149,8 @@ namespace Engine {
             int parent = model.skeleton.bones[i].parent;
             if (parent < 0) continue;
 
-            DrawCapsule(BoneToWorld(parent), BoneToWorld(i), 0.02f, 8, 4, color);
+            DrawCapsule(PointToWorld(model.currentPose[parent].translation),
+                        PointToWorld(model.currentPose[i].translation), 0.02f, 8, 4, color);
         }
     }
 
@@ -184,9 +194,29 @@ namespace Engine {
         return MatrixMultiply(MatrixMultiply(scale, rotation), translation);
     }
 
-    Vector3 AnimatedCharacter::BoneToWorld(int boneIndex) const {
-        Vector3 point = Vector3Multiply(model.currentPose[boneIndex].translation, transform.scale);
+    Vector3 AnimatedCharacter::PointToWorld(Vector3 modelPoint) const {
+        Vector3 point = Vector3Multiply(modelPoint, transform.scale);
         point = Vector3RotateByQuaternion(point, transform.rotation);
         return Vector3Add(point, transform.position);
     }
+
+    bool AnimatedCharacter::IsDelayed(int boneIndex) const {
+        if (delaySeconds <= 0.0f) return false;
+        if (delayRoot < 0) return true;
+
+        for (int i = boneIndex; i >= 0; i = model.skeleton.bones[i].parent) {
+            if (i == delayRoot) return true;
+        }
+        return false;
+    }
+
+    void AnimatedCharacter::SetTestDelay(int rootBone, float seconds) {
+        delayRoot = rootBone;
+        delaySeconds = seconds;
+        if (loaded && clips != nullptr) ApplyPose();
+    }
+
+    float AnimatedCharacter::GetTime() const { return time; }
+    bool AnimatedCharacter::IsPaused() const { return paused; }
+    const Model& AnimatedCharacter::GetModel() const { return model; }
 }

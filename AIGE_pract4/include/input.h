@@ -13,6 +13,9 @@ struct KeyBindings{
     KeyboardKey animationNextClip;
     KeyboardKey animationPreviousClip;
     KeyboardKey skeletonDrawToggle;
+    KeyboardKey testDelayCycle;
+    KeyboardKey testBonePrevious;
+    KeyboardKey testBoneNext;
 };
 
 extern KeyBindings keyMap;

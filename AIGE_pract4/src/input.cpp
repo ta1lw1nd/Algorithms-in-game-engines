@@ -11,4 +11,7 @@ KeyBindings keyMap = {
     .animationNextClip = KEY_E,
     .animationPreviousClip = KEY_Q,
     .skeletonDrawToggle = KEY_B,
+    .testDelayCycle = KEY_L,
+    .testBonePrevious = KEY_Z,
+    .testBoneNext = KEY_X,
 };

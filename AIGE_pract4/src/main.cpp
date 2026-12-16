@@ -2,6 +2,7 @@
 #include "game_camera.h"
 #include "animated_character.h"
 #include "raylib_animated_character.h"
+#include "pose_comparison.h"
 #include "input.h"
 
 int main(){
@@ -27,6 +28,12 @@ int main(){
     ownRobot.SetPosition({ -2.0f, 0.0f, 0.0f });
     raylibRobot.SetPosition({ 2.0f, 0.0f, 0.0f });
 
+    Engine::PoseComparison comparison;
+
+    const float testDelay = 0.15f;
+    int delayMode = 0; // 0 - off, 1 - whole skeleton, 2 - selected bone branch
+    int testBone = 0;
+
     bool showSkeleton = false;
     SetTargetFPS(0);
 
@@ -50,8 +57,31 @@ int main(){
         }
         if (IsKeyPressed(keyMap.skeletonDrawToggle)) showSkeleton = !showSkeleton;
 
+        bool clipChanged = IsKeyPressed(keyMap.animationNextClip) || IsKeyPressed(keyMap.animationPreviousClip);
+
+        int boneCount = ownRobot.GetModel().skeleton.boneCount;
+        bool delayChanged = false;
+        if (IsKeyPressed(keyMap.testDelayCycle)) {
+            delayMode = (delayMode + 1) % 3;
+            delayChanged = true;
+        }
+        if (IsKeyPressed(keyMap.testBoneNext)) {
+            testBone = (testBone + 1) % boneCount;
+            delayChanged = true;
+        }
+        if (IsKeyPressed(keyMap.testBonePrevious)) {
+            testBone = (testBone - 1 + boneCount) % boneCount;
+            delayChanged = true;
+        }
+        if (delayChanged) {
+            ownRobot.SetTestDelay(delayMode == 2 ? testBone : -1, delayMode == 0 ? 0.0f : testDelay);
+        }
+
         ownRobot.Update(deltaTime);
         raylibRobot.Update(deltaTime);
+
+        if (clipChanged) comparison.Reset();
+        comparison.Update(ownRobot, raylibRobot, deltaTime);
 
         //DRAW
         BeginDrawing();
@@ -61,7 +91,7 @@ int main(){
         BeginMode3D(fpsCamera.GetCamera());
         DrawGrid(20, 1.0f);
         if (showSkeleton) {
-            ownRobot.DrawSkeleton(GREEN);
+            comparison.Draw(ownRobot, raylibRobot);
             raylibRobot.DrawSkeleton(BLUE);
         }
         else {
@@ -83,6 +113,12 @@ int main(){
         DrawText("Hold RMB: look + fly | WASD move | R reset", 10, 35, 18, DARKGRAY);
         DrawText("P pause | Q prev clip | E next clip | B capsules / mesh", 10, 60, 18, DARKGRAY);
         DrawText(TextFormat("Clip %d / %d: %s", ownRobot.GetClipIndex() + 1, ownRobot.GetClipCount(), ownRobot.GetClipName()), 10, 85, 18, DARKGRAY);
+
+        comparison.DrawPanel(ownRobot, GetScreenWidth() - 430, 10);
+
+        const char* modeName = delayMode == 0 ? "off" : delayMode == 1 ? "whole skeleton" : "bone branch";
+        DrawText(TextFormat("L test delay: %s | Z/X bone: %s", modeName,
+                            ownRobot.GetModel().skeleton.bones[testBone].name), 10, 110, 18, MAROON);
 
         EndDrawing();
     }

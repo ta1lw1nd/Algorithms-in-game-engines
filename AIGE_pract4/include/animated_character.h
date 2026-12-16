@@ -1,5 +1,6 @@
 #pragma once
 #include <raylib.h>
+#include <vector>
 #include "game_object.h"
 
 namespace Engine {
@@ -22,6 +23,14 @@ namespace Engine {
 
             int GetClipIndex() const;
             int GetClipCount() const;
+            float GetTime() const;
+            bool IsPaused() const;
+            const Model& GetModel() const;
+            Vector3 PointToWorld(Vector3 modelPoint) const;
+
+            // Test mode for the comparison: the chosen bone and its children are sampled
+            // "seconds" late. rootBone < 0 delays the whole skeleton, seconds = 0 disables.
+            void SetTestDelay(int rootBone, float seconds);
             const char* GetClipName() const;
 
         protected:
@@ -43,6 +52,9 @@ namespace Engine {
             void SkinMeshes();
 
             Matrix ToMatrix(const ::Transform& bone) const;
-            Vector3 BoneToWorld(int boneIndex) const;
+            bool IsDelayed(int boneIndex) const;
+
+            int delayRoot = -1;
+            float delaySeconds = 0.0f;
     };
 }

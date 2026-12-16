@@ -25,6 +25,7 @@ add_executable(${PROJECT_NAME}
     src/game_camera.cpp
     src/animated_character.cpp
     src/raylib_animated_character.cpp
+    src/pose_comparison.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
